@@ -1,13 +1,22 @@
 
+import os
+
 from langchain_ollama import ChatOllama
 from langchain_core.prompts import ChatPromptTemplate
 
 from app.agents.knowledge_agent import retrieve_policy_information
 
 
+# Initialize Ollama
+OLLAMA_BASE_URL = os.getenv(
+    "OLLAMA_BASE_URL",
+    "http://localhost:11434"
+)
+
 llm = ChatOllama(
     model="llama3.2:1b",
-    temperature=0
+    temperature=0,
+    base_url=OLLAMA_BASE_URL
 )
 
 
