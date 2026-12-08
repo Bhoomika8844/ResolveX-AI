@@ -1,6 +1,5 @@
 
 services:
-
   db:
     image: postgres:16
     container_name: resolvex-postgres
@@ -26,10 +25,10 @@ services:
     env_file:
       - ./backend/.env
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
       OLLAMA_BASE_URL: http://host.docker.internal:11434
     ports:
-      - "8000:8000"
+      - "8001:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -38,15 +37,17 @@ services:
     volumes:
       - ./backend/app/knowledge_base/policies:/app/app/knowledge_base/policies
       - ./backend/app/knowledge_base/chroma_db:/app/app/knowledge_base/chroma_db
+      - hf_cache:/root/.cache/huggingface
 
   frontend:
     build: ./frontend
     container_name: resolvex-frontend
     restart: unless-stopped
     ports:
-      - "5173:80"
+      - "5174:80"
     depends_on:
       - backend
 
 volumes:
   postgres_data:
+  hf_cache:
