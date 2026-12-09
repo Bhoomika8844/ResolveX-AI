@@ -1,4 +1,6 @@
 
+# syntax=docker/dockerfile:1
+
 FROM python:3.11-slim
 
 WORKDIR /app
@@ -6,17 +8,19 @@ WORKDIR /app
 ENV PYTHONDONTWRITEBYTECODE=1
 ENV PYTHONUNBUFFERED=1
 
-COPY requirements.txt .
+RUN pip install --default-timeout=120 --retries 10 --upgrade pip
 
-RUN pip install --no-cache-dir --default-timeout=120 --retries 10 --upgrade pip
-
-RUN pip install --no-cache-dir \
+# Install CPU-only PyTorch first so Docker can reuse this layer
+RUN pip install \
     --default-timeout=120 \
     --retries 10 \
     --index-url https://download.pytorch.org/whl/cpu \
     torch
 
-RUN pip install --no-cache-dir \
+# Copy requirements after PyTorch to preserve its cached layer
+COPY requirements.txt .
+
+RUN pip install \
     --default-timeout=120 \
     --retries 10 \
     -r requirements.txt
