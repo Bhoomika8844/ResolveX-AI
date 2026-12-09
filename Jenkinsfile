@@ -7,7 +7,6 @@ pipeline {
     }
 
     stages {
-
         stage('Checkout') {
             steps {
                 checkout scm
@@ -21,39 +20,30 @@ pipeline {
                     test -f backend/Dockerfile
                     test -f frontend/Dockerfile
                     test -f docker-compose.yml
-                    echo "Project structure validation passed."
+                    echo "Project validation passed."
                 '''
             }
         }
 
-        stage('Build Backend Image') {
+        stage('Build Backend') {
             steps {
-                sh '''
-                    docker build \
-                    -t resolvex-backend:${BUILD_NUMBER} \
-                    ./backend
-                '''
+                sh 'docker build -t resolvex-backend:${BUILD_NUMBER} ./backend'
             }
         }
 
-        stage('Build Frontend Image') {
+        stage('Build Frontend') {
             steps {
-                sh '''
-                    docker build \
-                    -t resolvex-frontend:${BUILD_NUMBER} \
-                    ./frontend
-                '''
+                sh 'docker build -t resolvex-frontend:${BUILD_NUMBER} ./frontend'
             }
         }
     }
 
     post {
         success {
-            echo 'ResolveX AI CI pipeline completed successfully!'
+            echo 'ResolveX AI pipeline completed successfully!'
         }
-
         failure {
-            echo 'ResolveX AI CI pipeline failed. Check the stage logs.'
+            echo 'ResolveX AI pipeline failed. Check the logs.'
         }
     }
 }
